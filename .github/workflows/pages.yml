@@ -1,0 +1,35 @@
+name: Publish meeting entry experiment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: meeting-entry-experiment-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and extract static site
+        run: |
+          printf '%s  %s\n' '2dbf5457d89e48e7a2736da626d1843d2d83583abf27adcb42c8b57f9363a535' site.zip | sha256sum -c -
+          unzip -q site.zip -d public
+          test -s public/index.html
+          test -s public/frame.html
+          test "$(find public -type f | wc -l)" -eq 109
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
